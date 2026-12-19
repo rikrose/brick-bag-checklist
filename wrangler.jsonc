@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brick-bag-checklist",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // TanStack Start's Worker entry; @cloudflare/vite-plugin (via varlock) builds it.
+  "main": "@tanstack/react-start/server-entry",
+  "routes": [{ "pattern": "brick-bag-checklist.rikrose.net", "custom_domain": true }],
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  // Vars and secrets are NOT set here: `varlock-wrangler deploy` uploads them from .env.schema.
+}
