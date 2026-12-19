@@ -1,21 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
 
-import { Accordion } from "#/components/ui/accordion";
-import { Button } from "#/components/ui/button";
-import { Card, CardContent } from "#/components/ui/card";
 import { type Bag, type BsxLine, BsxParseError, parseBsx } from "#/lib/bsx";
 import { type ChecklistState, setHave, toggleComplete } from "#/lib/checklist";
 import { type ElementIndex, elementInfoFor, parseSetNumber } from "#/lib/elements";
 import { cacheLookup, mapStore, storageStore } from "#/lib/lookup-cache";
 import { clearLastFile, loadLastFile, loadSaved, saveChecklist } from "#/lib/storage";
 
-import { BagSection, type PendingJump } from "./checklist/bag-section";
-import { FilePicker } from "./checklist/file-picker";
+import type { PendingJump } from "./checklist/bag-section";
+import { BagList } from "./checklist/bag-list";
 import { pieceCount } from "./checklist/format";
+import { InventoryCard } from "./checklist/inventory-card";
 import { MissingList } from "./checklist/missing-list";
 import { scrollToBag, scrollToLine } from "./checklist/scroll";
-import { type LookupStatus, SetLookupForm } from "./checklist/set-lookup-form";
+import type { LookupStatus } from "./checklist/set-lookup-form";
+import { AppHeader } from "./layout/app-header";
 
 export interface ChecklistAppProps {
   /** Where progress is saved. Defaults to window.localStorage; null disables saving. */
@@ -202,67 +200,35 @@ export function ChecklistApp({ storage: storageProp, lookupElements }: Checklist
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Bag checklist</h1>
-        <p className="text-muted-foreground text-sm">
-          Load your set's <code>.bsx</code> inventory from bricksperbag.com and tick off parts bag
-          by bag. Progress is saved in this browser per file name.
-        </p>
-      </header>
-
-      <Card>
-        <CardContent className="flex flex-col gap-4">
-          <FilePicker
-            fileName={fileName}
-            error={error}
-            bagCount={bags.length}
-            totalPieces={totalPieces}
-            onFile={(file) => void onFile(file)}
-          />
-          {fileName && (
-            <SetLookupForm
-              setNum={setNum}
-              lookup={lookup}
-              matched={matched}
-              onSetNumChange={setSetNum}
-              onLookup={(num) => void runLookup(num)}
-              actions={
-                <Button type="button" variant="outline" onClick={onClear}>
-                  <X aria-hidden />
-                  Clear file
-                </Button>
-              }
-            />
-          )}
-        </CardContent>
-      </Card>
-
+      <AppHeader />
+      <InventoryCard
+        fileName={fileName}
+        error={error}
+        bagCount={bags.length}
+        totalPieces={totalPieces}
+        onFile={(file) => void onFile(file)}
+        setNum={setNum}
+        lookup={lookup}
+        matched={matched}
+        onSetNumChange={setSetNum}
+        onLookup={(num) => void runLookup(num)}
+        onClear={onClear}
+      />
       {bags.length > 0 && (
         <>
-          <Card className="py-2">
-            <CardContent>
-              <Accordion
-                key={fileName}
-                type="multiple"
-                value={openBags}
-                onValueChange={setOpenBags}
-              >
-                {bags.map((bag) => (
-                  <BagSection
-                    key={bag.name}
-                    bag={bag}
-                    elements={elements}
-                    state={state}
-                    onHave={onHave}
-                    onComplete={onComplete}
-                    onNext={onNext}
-                    pendingJump={pendingJump}
-                    onJumped={onJumped}
-                  />
-                ))}
-              </Accordion>
-            </CardContent>
-          </Card>
+          <BagList
+            key={fileName}
+            bags={bags}
+            elements={elements}
+            state={state}
+            openBags={openBags}
+            onOpenBagsChange={setOpenBags}
+            onHave={onHave}
+            onComplete={onComplete}
+            onNext={onNext}
+            pendingJump={pendingJump}
+            onJumped={onJumped}
+          />
           <MissingList bags={bags} elements={elements} state={state} onShow={onShow} />
         </>
       )}

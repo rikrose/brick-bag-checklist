@@ -89,6 +89,11 @@ echo REBRICKABLE_API_KEY=your-key > .env   # see .env.schema
 pnpm dev               # http://localhost:3000
 ```
 
+### The GitHub banner
+
+The page shows a banner at the top that links to this repository. To hide it in your own copy,
+set `SHOW_REPO_BANNER` to `false` in `src/config.ts`.
+
 ### Component numbers (LEGO element IDs)
 
 `.bsx` files only hold BrickLink part + colour, not LEGO element IDs (e.g. 4181142 = part 2456 in White).
@@ -204,15 +209,20 @@ a screenshot with the baseline in the `__screenshots__/` folder next to the stor
 - `src/lib/lookup-cache.ts` – one-call-per-set cache for Rebrickable lookups
 - `src/lib/storage.ts` – localStorage persistence keyed by file name
 - `src/server/rebrickable.ts` – server function that holds the API key
+- `src/config.ts` – settings for your own copy, such as `SHOW_REPO_BANNER`
 - `src/components/checklist-app.tsx` – the app: state, persistence and lookups
+- `src/components/layout/` – page parts outside the checklist, each with a `.stories.tsx`
+  - `repo-banner.tsx` – the GitHub link at the top of the page (see `SHOW_REPO_BANNER`)
+  - `app-header.tsx` – the page title and intro
 - `src/components/checklist/` – presentational parts of the UI, each with a `.stories.tsx`
-  - `file-picker.tsx`, `set-lookup-form.tsx` – the inventory card
+  - `inventory-card.tsx` – the inventory card: `file-picker.tsx` and `set-lookup-form.tsx`
+  - `bag-list.tsx` – the accordion of bags
   - `bag-section.tsx` – one bag in the accordion, with `line-row.tsx`, `bag-status-badge.tsx` and
     `next-bag-button.tsx`
   - `missing-list.tsx` – the missing-pieces card
   - `part-image.tsx` – part image, with a context to swap the image source
   - `format.ts`, `scroll.ts` – display and scrolling helpers
-- `src/routes/index.tsx` – the page; passes the Rebrickable server function to the app
+- `src/routes/index.tsx` – the page: the repo banner, and the app with the Rebrickable server function
 - `src/test/story-data.ts` – inventory data for the stories
 - `public/` – favicons and web app manifest (`favicon.svg` is the source; the PNG and ICO files are rendered from it)
 - `.storybook/` – Storybook config and the screenshot step (`vitest.setup.ts`)
